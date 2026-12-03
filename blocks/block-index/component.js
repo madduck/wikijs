@@ -97,7 +97,7 @@ export class BlockIndexElement extends LitElement {
         name: 'tags',
         type: 'string',
         label: 'Tags',
-        hint: 'Comma-separated list of tags a page must carry.'
+        hint: 'Separate tags with commas. Use !mytag to exclude pages with mytag. Pages must carry all tags listed without !.'
       },
       {
         name: 'limit',
@@ -465,7 +465,7 @@ export class BlockIndexElement extends LitElement {
       path: { type: String },
 
       /**
-       * A comma-separated list of tags to filter with
+       * A comma-separated list of tags to require, with ! before tags to exclude
        * @type {string}
        */
       tags: { type: String },

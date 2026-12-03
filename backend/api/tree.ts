@@ -610,7 +610,8 @@ async function routes(app: FastifyInstance) {
             },
             tags: {
               type: 'string',
-              description: 'Comma-separated list of tags a page must carry all of.'
+              description:
+                'Separate tags with commas. A page must carry every unprefixed tag and none of the tags prefixed with `!`.'
             },
             limit: {
               type: 'integer',

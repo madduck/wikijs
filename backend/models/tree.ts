@@ -493,7 +493,7 @@ class Tree {
    *   page they could open.
    * @param path Slash-separated path to list. The site root when empty.
    * @param depth How many folders below the path to include. 0, the default, is the path itself.
-   * @param tags Only pages carrying every one of these tags.
+   * @param tags A page must carry all required tags and none of the tags prefixed with `!`.
    * @param unpublished Whether a page that is not live may be listed. See `pageIsVisible`.
    */
   async listPages({
@@ -529,6 +529,8 @@ class Tree {
     const encodedPath = encodeTreePath(path)
     const levels = depth > 0 ? `*{,${depth}}` : '*{0}'
     const pathQuery = encodedPath ? `${encodedPath}.${levels}` : levels
+    const requiredTags = tags?.filter((tag) => !tag.startsWith('!'))
+    const excludedTags = tags?.filter((tag) => tag.startsWith('!')).map((tag) => tag.slice(1))
 
     const direction = orderByDirection === 'desc' ? desc : asc
     const rows = await WIKI.db
@@ -552,7 +554,10 @@ class Tree {
           eq(treeTable.locale, locale),
           eq(treeTable.type, 'page'),
           sql`${treeTable.folderPath} ~ ${pathQuery}::lquery`,
-          ...(tags && tags.length > 0 ? [sql`${treeTable.tags} @> ${sql.param(tags)}`] : []),
+          requiredTags?.length ? sql`${treeTable.tags} @> ${sql.param(requiredTags)}` : undefined,
+          excludedTags?.length
+            ? not(sql`${treeTable.tags} && ${sql.param(excludedTags)}`)
+            : undefined,
           ...pageIsVisible(pagesTable, unpublished)
         )
       )
